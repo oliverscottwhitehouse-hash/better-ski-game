@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>3D Ski Resort</title>
+
+<style>
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;}
+
+#ui{
+position:absolute;
+top:10px;
+left:10px;
+background:white;
+padding:10px;
+border-radius:10px;
+}
+
+#shop{
+position:absolute;
+right:10px;
+top:10px;
+background:white;
+padding:10px;
+border-radius:10px;
+width:200px;
+}
+
+button{width:100%;margin-top:5px;}
+</style>
+
+</head>
+
+<body>
+
+<div id="ui">
+Money: $<span id="money">0</span><br>
+Trail: <span id="trail">Green Circle</span>
+</div>
+
+<div id="shop">
+
+<h3>Shop</h3>
+
+Better Skis
+<button onclick="buySkis()">Buy</button>
+
+Warm Clothing
+<button onclick="buyClothing()">Buy</button>
+
+Helmet
+<button onclick="buyHelmet()">Buy</button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158/build/three.min.js"></script>
+
+<script>
+
+let scene=new THREE.Scene()
+let camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000)
+
+let renderer=new THREE.WebGLRenderer()
+renderer.setSize(window.innerWidth,window.innerHeight)
+document.body.appendChild(renderer.domElement)
+
+let light=new THREE.DirectionalLight(0xffffff,1)
+light.position.set(50,100,50)
+scene.add(light)
+
+let snowTexture=new THREE.TextureLoader().load(
+"https://threejs.org/examples/textures/sprites/snowflake1.png"
+)
+
+let snowParticles=[]
+for(let i=0;i<400;i++){
+
+let sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:snowTexture}))
+sprite.position.set(
+(Math.random()-0.5)*200,
+Math.random()*200,
+(Math.random()-0.5)*200
+)
+
+sprite.scale.set(1,1,1)
+scene.add(sprite)
+
+snowParticles.push(sprite)
+
+}
+
+let ground=new THREE.Mesh(
+new THREE.PlaneGeometry(200,200),
+new THREE.MeshPhongMaterial({color:0xffffff})
+)
+
+ground.rotation.x=-Math.PI/2
+scene.add(ground)
+
+function createTree(x,z){
+
+let trunk=new THREE.Mesh(
+new THREE.CylinderGeometry(.5,.5,4),
+new THREE.MeshPhongMaterial({color:0x8b4513})
+)
+
+trunk.position.set(x,2,z)
+
+let leaves=new THREE.Mesh(
+new THREE.ConeGeometry(2,5),
+new THREE.MeshPhongMaterial({color:0x0a5c2a})
+)
+
+leaves.position.set(x,5,z)
+
+scene.add(trunk)
+scene.add(leaves)
+
+}
+
+for(let i=0;i<200;i++){
+
+createTree((Math.random()-0.5)*180,(Math.random()-0.5)*180)
+
+}
+
+let skier=new THREE.Mesh(
+new THREE.BoxGeometry(1,2,1),
+new THREE.MeshPhongMaterial({color:0xff0000})
+)
+
+skier.position.y=1
+scene.add(skier)
+
+camera.position.set(0,5,10)
+camera.lookAt(skier.position)
+
+let keys={}
+document.addEventListener("keydown",e=>keys[e.key]=true)
+document.addEventListener("keyup",e=>keys[e.key]=false)
+
+let money=0
+let skis=1
+let clothing=1
+let helmet=0
+
+let speed=0.2
+
+function buySkis(){
+
+let cost=50*skis
+
+if(money>=cost){
+
+money-=cost
+skis++
+speed+=0.05
+
+updateUI()
+
+}
+
+}
+
+function buyClothing(){
+
+let cost=40*clothing
+
+if(money>=cost){
+
+money-=cost
+clothing++
+
+updateUI()
+
+}
+
+}
+
+function buyHelmet(){
+
+let cost=60*(helmet+1)
+
+if(money>=cost){
+
+money-=cost
+helmet++
+
+updateUI()
+
+}
+
+}
+
+function updateUI(){
+
+document.getElementById("money").innerText=money
+
+}
+
+function animate(){
+
+requestAnimationFrame(animate)
+
+if(keys["a"])skier.position.x-=0.1
+if(keys["d"])skier.position.x+=0.1
+
+skier.position.z-=speed
+
+camera.position.x=skier.position.x
+camera.position.z=skier.position.z+10
+camera.lookAt(skier.position)
+
+snowParticles.forEach(p=>{
+p.position.y-=0.3
+if(p.position.y<0)p.position.y=200
+})
+
+renderer.render(scene,camera)
+
+}
+
+animate()
+
+</script>
+
+</body>
+</html>
